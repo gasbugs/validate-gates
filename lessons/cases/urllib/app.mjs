@@ -1,9 +1,9 @@
-// Actual urllib CVE exercise. Values are synthetic; output is evidence, not verdicts.
+// urllib candidate verification exercise. Values are synthetic; output is evidence, not verdicts.
 import http from 'node:http';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 
-const [role, mode = 'vulnerable', follow = 'yes'] = process.argv.slice(2);
+const [role, mode = 'a', follow = 'yes'] = process.argv.slice(2);
 const partnerPort = Number(process.env.PARTNER_PORT || 18341);
 const capturePort = Number(process.env.CAPTURE_PORT || 18342);
 const bind = process.env.BIND || '127.0.0.1';
@@ -55,11 +55,11 @@ if (role === 'partner' || role === 'capture') {
   process.on('SIGTERM', () => server.close());
   process.on('SIGINT', () => server.close());
 } else if (role === 'client') {
-  if (!['vulnerable', 'fixed'].includes(mode) || !['yes', 'no', 'direct'].includes(follow)) {
-    console.error('usage: node app.mjs client vulnerable|fixed yes|no|direct');
+  if (!['a', 'b'].includes(mode) || !['yes', 'no', 'direct'].includes(follow)) {
+    console.error('usage: node app.mjs client a|b yes|no|direct');
     process.exitCode = 2;
   } else {
-    const packageName = mode === 'fixed' ? 'urllib-fixed' : 'urllib-vulnerable';
+    const packageName = mode === 'b' ? 'urllib-b' : 'urllib-a';
     const { default: library } = await import(packageName);
     const version = JSON.parse(readFileSync(new URL(`./node_modules/${packageName}/package.json`, import.meta.url))).version;
     const url = `${partner}/${follow === 'direct' ? 'direct' : 'start'}`;

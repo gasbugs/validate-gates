@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "urllib-vulnerable": "npm:urllib@4.9.0",
-    "urllib-fixed": "npm:urllib@4.9.1"
+    "urllib-a": "npm:urllib@4.9.0",
+    "urllib-b": "npm:urllib@4.9.1"
   }
 }

@@ -30,7 +30,7 @@ services:
   client:
     <<: *runtime
     profiles: [client]
-    command: [client, vulnerable, yes]
+    command: [client, a, yes]
 networks:
   classroom:
     internal: true

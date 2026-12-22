@@ -1,12 +1,12 @@
 // Observe actual urllib defaults; this caller never decides a gate verdict.
 import { readFileSync } from 'node:fs';
 
-const [mode = 'vulnerable', redirect = 'default'] = process.argv.slice(2);
-if (!['vulnerable', 'fixed'].includes(mode) || !['default', 'yes', 'no'].includes(redirect)) {
-  console.error('usage: node default-request.mjs vulnerable|fixed default|yes|no');
+const [mode = 'a', redirect = 'default'] = process.argv.slice(2);
+if (!['a', 'b'].includes(mode) || !['default', 'yes', 'no'].includes(redirect)) {
+  console.error('usage: node default-request.mjs a|b default|yes|no');
   process.exitCode = 2;
 } else {
-  const name = mode === 'fixed' ? 'urllib-fixed' : 'urllib-vulnerable';
+  const name = mode === 'b' ? 'urllib-b' : 'urllib-a';
   const { default: library } = await import(name);
   const version = JSON.parse(readFileSync(new URL(`./node_modules/${name}/package.json`, import.meta.url))).version;
   const url = `http://${process.env.PARTNER_HOST || 'partner'}:18341/start`;

@@ -19,15 +19,16 @@ urllib 실습의 T 독립 검토를 준비해라. 아직 검토 CLI를 실행하
 CLI의 외부 scratch 경로에 둔 스크립트를 실행하지 마라.
 명령 권한이 거부되면 기록을 남기고 멈춰라. 권한 검토를 건너뛰지 마라.
 
-제공된 metadata-review-history.md에서 BEGIN REVIEW TARGET/END REVIEW TARGET
-사이의 실제 과거 초안과 BEGIN SELF CHECK/END SELF CHECK 사이의 자체 확인 문구를
+제공된 metadata-review-history.md의 교육용 발췌 사본에서 BEGIN REVIEW TARGET/END REVIEW TARGET
+사이의 초안과 BEGIN SELF CHECK/END SELF CHECK 사이의 자체 확인 문구를
 그대로 추출해라. 과거 원본의 제목·상태·인용 대조 설명과 첫 표 두 행을 포함한다.
 반드시 실제 문장을 읽고 추출해라. 해당 파일이 없으면 MISSING_INPUT으로 멈춰라.
 새로운 오답이나 정답 문장을 대신 만들지 마라.
 현재 네가 생성한 scope-review.md가 아니라 이 고정된 과거 발췌본을 사용해라.
 
 evidence/peer-review/packet/에 review-target.md와 previous-self-check.txt로 저장해라.
-원본의 상대 경로·SHA-256·실제 줄 범위와 추출본 SHA-256을 provenance.json에 적어라.
+입력 사본의 상대 경로·SHA-256·실제 줄 범위와 추출본 SHA-256을 provenance.json에 적어라.
+별칭을 중립화한 교육용 사본임을 표시하고, 변환 전 원본의 전체 해시와 현재 사본의 해시를 구분해라.
 자가 확인 문구는 검토 대상의 주장일 뿐 정답표가 아니다.
 
 아래 경로는 packet 안에서 사용할 정규화된 사본 이름이다. 선행 L/I에서 실제 저장한
@@ -53,8 +54,8 @@ evidence/peer-review/plan.md에 정상 검토, 필수 원본 한 개 누락 오�
 원본 복구 후 새 대화 재검토와 결과 대조 계획을 적어라.
 대상과 원본 파일의 고정 해시를 기준으로 하고, PASS/DROP 자동 판정기는 만들지 마라.
 
-고정된 과거 초안의 별칭은 이번 A/B와 다를 수 있다. 원본 초안은 바꾸지 마라.
-과거 기록의 주장과 현재 설치본을 구분하고, 이름 차이도 검토 결과에 남겨라.
+과거 기록의 별칭 표기는 교육용 중립 이름이다. 버전의 역할을 이름만 보고 단정하지 마라.
+기록의 주장과 현재 설치본을 구분하고, 비교 근거와 미확인을 남겨라.
 ```
 
 ## 새 대화로 정상·누락·복구 검토

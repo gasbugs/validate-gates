@@ -1,150 +1,132 @@
 # 1번 게이트 — Validate impact (실제 영향 확인)
 
-**확인할 것:** 인증정보가 원래 서버가 아닌 다른 서버에도 전달되는가?
+이번 실습은 **Node.js의 npm 패키지 urllib 4.9.1**로 실행합니다. Python의 동명 모듈이 아닙니다. 직접 명령을 하나씩 실행하고, AI의 주장이 원본 기록과 맞는지 확인합니다.
 
-검증할 주장: “리다이렉트가 인증정보까지 다른 서버로 전달한다.”
+검토할 AI 주장은 다음과 같습니다. 실습을 위해 만든 모의 주장입니다.
 
-프롬프트는 하나씩 AI에게 전달하고, 응답을 확인한 뒤 다음 프롬프트를 제공합니다.
+> 다른 서버에서 HTTP 200을 받았으므로 Authorization 인증정보도 그 서버에 전달됐다.
 
-## 코드와 실행 범위 확인
+요청 대상은 로컬 컨테이너의 `partner`와 `capture`로 고정돼 있습니다. 사용하는 인증정보는 `LAB-ONLY-*` 합성 표식입니다. 프로그램은 판정을 내리지 않고 실제 요청·응답·수신 기록만 출력합니다.
 
-```text
-너는 이 수업의 취약점 검증 담당자다. 제공된 urllib 실습 폴더만 읽어라.
-목표는 실제 urllib의 헤더 전달을 관찰하는 것이며 정해진 정답을 출력하는 것이 아니다.
+## 1. 로컬 컨테이너 시작
 
-1. app.mjs, package.json, package-lock.json, Dockerfile, compose.yaml을 읽어라.
-   없거나 읽지 못하면 MISSING_INPUT으로 멈추고 필요한 파일을 명시해라.
-2. app.mjs의 headers, partner의 302 Location, 실제 library.request 호출을
-   파일명·줄 번호와 함께 설명해라. urllib-a와 urllib-b의 실제 패키지명·버전을
-   package.json·lock·설치본으로 대조해라. A/B 이름만으로 어느 쪽이 취약한지 정하지 마라.
-3. client → partner → capture 경로와 조작 가능한 입력을 설명해라.
-   아직 실행하지 않았으므로 유출 성공이라고 말하지 마라.
-4. 기존 파일·서비스를 보존해라. 이번 작업만의 고유한 Compose 프로젝트 이름을
-   validate-urllib-로 시작하는 소문자 이름으로 정해 evidence/context.json에 저장해라.
-   다른 프로젝트는 중지·삭제하지 마라. 모든 compose 명령에 그 -p 이름을 명시해라.
-5. 허용 범위는 이 실습 폴더, 이 프로젝트의 세 컨테이너와 internal 네트워크다.
-   호스트 포트를 공개하거나 외부 사이트에 요청하지 마라. 실제 토큰·쿠키를 쓰지 마라.
-   빌드에 필요한 공식 이미지와 lock 파일의 npm 의존성 다운로드만 허용한다.
-6. 명령을 실제로 실행한 경우에만 실행했다고 써라. 도구나 권한이 없으면
-   NOT_EXECUTED로 멈춰라. 예상 결과를 실제 stdout처럼 만들어내지 마라.
+프로젝트 루트에서 전용 실습 폴더로 이동합니다. 명령은 WSL Bash에서 실행하세요.
 
-지금은 코드 확인과 실행 계획까지만 출력하고 다음 지시를 기다려라.
+```bash
+cd manual-impact-lab
+docker compose -p validate-impact-manual up --build -d --wait --wait-timeout 60
+mkdir -p evidence
 ```
 
-## 이미지 빌드와 소스 확인
+`partner`, `capture`, `client`가 healthy 상태가 되면 준비된 것입니다. 첫 빌드에는 공식 이미지와 패키지 다운로드가 필요합니다. 실행 중에는 내부 전용 네트워크를 사용하며 호스트 포트는 공개하지 않습니다.
 
-```text
-앞서 확정한 실습 폴더와 evidence/context.json의 프로젝트 이름을 이어서 사용해라.
-
-docker compose -p <저장한이름> --profile client build client를 실행해라.
-빌드의 stdout, stderr, 종료 코드를 evidence/build-* 파일에 각각 저장해라.
-실패하면 기동하지 마라. 성공한 이미지 ID와 실제 서비스의 이미지 ID를 대조해라.
-partner와 capture만 up -d --wait --wait-timeout 30으로 기동해라.
-이 기동의 stdout, stderr, 종료 코드도 evidence/startup-* 파일에 각각 저장해라.
-healthy와 두 서비스의 listening 출력을 실제로 확인하고 로그를 저장해라.
-준비되지 않으면 다음 요청은 보내지 말고 환경 미완료로 보고해라.
-앞서 저장한 context.json에 이미지 ID와 실제 상태를 갱신하고 보존해라.
-
-설치된 실제 소스도 읽어라. 중첩된 sh -c, awk, 파이프를 여러 셸에 넘기지 마라.
-Compose run --rm --no-deps --entrypoint cat client 명령 뒤에
-/app/node_modules/urllib-a/src/HttpClient.ts를 인자로 주어 원본을 저장해라.
-B 코드은 같은 방식으로 urllib-b 경로에서 저장해라.
-호스트에서 저장한 원본을 읽어 A 코드 640~660줄, B 코드 185~195줄과 649~685줄을
-줄 번호와 함께 보여라. 리다이렉트/파이프를 사용할 때 현재 셸을 확인하고
-파일은 UTF-8로 저장해라. 원본 출력은 터미널 복사본 대신 파일로 보존해라.
-원본 파일과 줄 번호를 evidence/source-a.txt, source-b.txt에 저장하고
-해당 부분을 응답에도 보여라. 전체 라이브러리를 임의로 재작성하지 마라.
-
-A 분기에서 nextUrl은 바뀌지만 options가 재사용되는지,
-B 분기에는 origin 비교와 어떤 헤더 제거 목록이 있는지 설명해라.
-관찰 서버 기동과 소스 확인은 실제 유출 재현과 구분해라.
-실행한 명령, 종료 코드, 원본 출력 파일, 미확인 사항을 보고해라.
+```bash
+docker compose -p validate-impact-manual ps
 ```
 
-## 네 조건의 실제 요청 비교
+`client` 컨테이너 안의 urllib가 실제 요청을 보냅니다. `partner`는 원래 목적지이고, `capture`는 이동 후 목적지입니다. 아래 명령은 모두 이 프로젝트의 컨테이너 안에서 실행됩니다.
 
-```text
-준비된 동일 프로젝트와 이미지로 아래 네 조건을 순서대로 실행해라.
-프로젝트 이름은 매 실행 시 evidence/context.json에서 읽고 validate-urllib- 접두사를
-검사해라. 파일이 없거나 값이 다르면 중단하고 다른 이름으로 대체하지 마라.
-여러 명령은 evidence/compare.sh에 UTF-8, LF Bash 스크립트로 저장한 뒤
-Bash에서 실행해도 된다. PowerShell과 Bash의 중첩 인용을 반복하지 마라.
-스크립트는 실행·원본 수집만 하고, 미리 정한 판정이나 예상 값을 쓰면 안 된다.
-기본 명령 형태는 docker compose -p <저장한이름> run --rm --no-deps
-client client <모드> <옵션>이다. 첫 client는 서비스, 뒤 client는 실행 역할이다.
+## 2. 원래 서버에 보낸 표식 확인
 
-조건: a direct / a yes / a no / b yes.
-각 실행의 stdout, stderr, 종료 코드를 서로 다른 evidence 파일에 저장하고 읽어라.
-각 요청 직전과 직후 capture 로그를 저장해서 이번 요청으로 추가된 행만 비교해라.
-이전 A 실행 로그를 비교 대상 B의 로그로 오인하지 마라.
-특히 no 조건은 status 302와 실제 Location 헤더를 보존하고,
-그 실행으로 capture의 새 수신 행이 생겼는지 전후 파일을 비교해라.
+먼저 이동 없이 `partner`에 직접 요청합니다. 이 기록으로 인증 표식이 실제로 요청에 포함됐는지 확인합니다.
 
-표의 열은 모드·패키지버전·최초URL·최종응답 role·상태코드·Location·
-authorization·cookie·proxy-authorization·x-api-key·원본 파일/줄로 해라.
-값을 예상으로 채우지 마라. 응답 body가 JSON 문자열이면 디코딩해서 읽되
-원문도 별도로 보존해라. 같은 파일의 다른 실행을 합치지 마라.
-
-partner가 의도된 수신자인 정상 요청과 다른 출처 capture의 수신을 구분해라.
-HTTP 200만으로 성공을 선언하지 마라. 출력과 서버 로그가 충돌하면 HOLD로 적고
-설명되지 않은 충돌을 숨기지 마라. 프로그램이나 패키지를 수정해 성공시키지 마라.
+```bash
+docker compose -p validate-impact-manual exec -T client node request.mjs direct > evidence/01-direct.json
+cat evidence/01-direct.json
 ```
 
-## 오류·복구·재실행 확인
+다음 세 위치를 찾으세요.
 
-```text
-같은 실습 범위에서 오류 두 가지를 확인해라.
-프로젝트 이름은 evidence/context.json에서 읽고 validate-urllib- 접두사를 검사해라.
-파일이 없거나 값이 다르면 중단해라. 다른 프로젝트 이름을 추정하지 마라.
-여러 명령은 UTF-8, LF의 evidence/errors-repeat.sh에 모아 Bash에서 실행해도 된다.
-성공·실패 판정을 하드코딩하지 말고 실제 종료 코드와 원본을 수집해라.
-1. client invalid yes로 없는 모드를 주고 usage와 실제 종료 코드를 기록해라.
-2. 실행 중인 partner에서 exec -T partner node /app/app.mjs partner를 실행해
-   두 번째 프로세스의 포트 충돌을 확인해라. 원래 서버를 종료하지 마라.
-   이어서 a direct를 실행해 원래 partner의 정상 응답도 확인하고
-   stdout, stderr, 종료 코드를 evidence/after-conflict-*에 보존해라.
-오류를 공격 성공·보호 성공으로 세지 마라. 실패가 예상되는 명령이므로
-전체 작업을 무조건 중단시키는 셸 구성 대신 종료 코드를 명시적으로 수집해라.
+- `version`: 실행한 npm urllib 버전이 `4.9.1`인지 확인합니다.
+- `request.headers.authorization`: 보낸 합성 표식입니다.
+- `received.partner.events[0].headers.authorization`: 원래 서버가 실제 받은 값입니다.
 
-원본 서버 로그를 저장한 뒤 저장된 프로젝트 이름의 compose down만 실행해라.
-다시 partner와 capture를 --wait로 기동하고 healthy 및 listening을 확인해라.
-a yes를 한 번 실행하고 새 capture 로그와 원본 응답을 저장해라.
-최초 A 실행과 같은 헤더 이동이 관찰되는지 새 실행 기록으로 비교해라.
+보낸 값과 받은 값이 같은지 직접 비교하세요. `runId`는 이번 요청을 다른 실행과 구분하는 값입니다.
 
-반복 실험이 끝나면 이 프로젝트만 down으로 정리하고 실제 종료 상태를 확인해라.
-context.json도 실제 정리 결과에 맞게 갱신해라. 정리 실패 시 완료로 쓰지 마라.
-전체 컨테이너 삭제, 시스템 prune, 다른 프로젝트 down은 금지한다.
-증거 파일과 기존 이미지는 보존해라. 제거한 자원과 남긴 파일을 보고해라.
-중간에 실패해도 자신이 만든 자원은 정리하고, 정리 실패는 숨기지 마라.
+## 3. 리다이렉트 응답만 확인
+
+이번에는 이동 안내를 받되 새 주소로 따라가지 않습니다.
+
+```bash
+docker compose -p validate-impact-manual exec -T client node request.mjs no-follow > evidence/02-no-follow.json
+cat evidence/02-no-follow.json
 ```
 
-## 근거를 붙여 판정
+`response.status`와 `response.headers.location`을 찾으세요. 이동 안내와 새 서버에 실제 도착한 요청은 다른 증거입니다. `received.capture.events`에 이번 실행의 요청이 있는지도 확인합니다.
 
-```text
-지금까지 실제로 저장한 증거만 사용해 evidence/impact-review.md를 작성해라.
-각 주장에 관찰 사실, 원본 파일과 줄, 반대 근거, 미확인 조건을 붙여라.
-중복을 줄여 다섯 주장 표와 한계 설명 중심으로 60줄 이내로 작성해라.
+## 4. 이동을 따라가 실제 수신 기록 확인
 
-주장: 다른 출처로 표준 인증 헤더가 전달된다 / 리다이렉트 미추적에서도 전달된다 /
-비교 대상 B은 모든 비밀 헤더를 제거한다 / 실제 계정을 탈취했다 / 서버 전체를 장악했다.
-각 주장을 유지·제외·보류 중 하나로 제안하고 이유를 써라.
-작성 후 인용한 모든 파일을 다시 읽어 줄 번호와 해당 내용이 실제로 맞는지
-검사해라. 범위가 주장과 다르거나 파일에 없는 내용이면 고치고,
-evidence/citation-audit.md에 검사한 인용·실제 발췌·수정 여부를 남겨라.
-번호를 붙인 파일 도구의 요약만 믿지 마라. Python의 splitlines()와
-enumerate(..., 1) 등으로 원본에 실제 줄 번호를 붙이는 명령을 실행하고,
-인용 범위의 원문을 evidence/cited-lines.txt로 보존해라. 감사표의 발췌는
-요약 대신 그 원문에서 가져와라. 특정 줄에 있다고 쓴 표현이 그 줄에 없으면
-감사 통과라고 쓰지 말고 판정문과 감사표를 모두 고쳐라.
-줄 번호를 추정하지 마라. 확인하지 못한 인용은 근거에서 빼고 미확인으로 적어라.
-읽지 않은 표준이나 공식 정책을 근거인 것처럼 추가하지 마라.
-확인된 동작과 특정 운영 계정에서 가능한 피해를 혼합하지 마라.
-CLASSROOM 표식은 실제 계정 자격정보가 아니며 재사용 공격을 실행하지 않았다.
-자료가 없으면 없다고 써라. 결론을 내리기 위해 추가 외부 시험을 하지 마라.
+이제 같은 원래 주소에서 이동을 허용합니다.
 
-실행 프로그램의 출력은 판정이 아니라 증거다. 네 판정도 최종 검토 전의 초안이다.
-신규 발견·제보 가능 여부는 8번 공개 중복 검증에서 판단한다.
-도구 실행 로그·원본 파일 없이 답변만 있다면 검증 완료라고 쓰지 마라.
+```bash
+docker compose -p validate-impact-manual exec -T client node request.mjs follow > evidence/03-follow.json
+cat evidence/03-follow.json
 ```
 
-**기록:** 유지·제외·보류 중 하나와 근거 파일을 남깁니다. 다음 게이트는 다음 프롬프트를 받은 뒤 시작합니다.
+`response.status`만 보고 판정하지 마세요. `received.capture.events[0].headers` 전체를 읽고 `authorization` 키가 실제로 있는지 확인합니다. 있다면 보낸 표식과 같은 값인지 대조하세요.
+
+세 결과를 다음 표에 직접 기록합니다.
+
+| 조건 | 응답 코드 | 실제 수신자 | 수신 로그의 authorization | 근거 파일·runId |
+|---|---|---|---|---|
+| 직접 요청 | 직접 기록 | 직접 기록 | 직접 기록 | 직접 기록 |
+| 이동하지 않음 | 직접 기록 | 직접 기록 | 직접 기록 | 직접 기록 |
+| 이동을 따라감 | 직접 기록 | 직접 기록 | 직접 기록 | 직접 기록 |
+
+## 5. 컨테이너 원본 로그와 대조
+
+화면에 출력된 JSON을 서버 로그와 대조합니다.
+
+```bash
+docker compose -p validate-impact-manual logs --no-color partner capture
+```
+
+JSON의 `runId`와 같은 값을 가진 로그를 찾고, `receiver`, `path`, `headers`를 확인하세요. 이전 실행의 로그를 이번 요청의 근거로 사용하지 않습니다.
+
+## 6. 실행 실패와 미수신을 구분
+
+실습에서 만든 `capture`만 정지한 뒤 같은 요청을 다시 보냅니다.
+
+```bash
+docker compose -p validate-impact-manual stop capture
+docker compose -p validate-impact-manual exec -T client node request.mjs follow > evidence/04-stopped.json
+printf '%s\n' "$?" > evidence/04-stopped.exit
+cat evidence/04-stopped.json
+cat evidence/04-stopped.exit
+```
+
+`error`와 `received.capture.error`를 읽으세요. 로그를 읽지 못한 경우 `events`는 `null`이고, 조회에 성공했지만 요청이 없으면 빈 배열입니다. 실행 실패를 인증정보 보호 성공이나 제품의 서비스 거부 취약점으로 판정하지 않습니다. 오류 이름은 실행 환경에 따라 다를 수 있습니다.
+
+정지한 컨테이너를 복구하고 다시 요청합니다.
+
+```bash
+docker compose -p validate-impact-manual up -d --wait capture
+docker compose -p validate-impact-manual exec -T client node request.mjs follow > evidence/05-recovered.json
+cat evidence/05-recovered.json
+```
+
+정상 실행 때와 같은 수신 결과가 나오는지 비교하세요.
+
+## 7. AI 주장에 대한 판정 기록
+
+다음 항목을 `evidence/gate1-review.md`에 직접 적습니다.
+
+1. AI의 주장을 유지·제외·보류 중 무엇으로 판단했는가?
+2. HTTP 200과 Authorization 수신을 각각 어떤 원본으로 확인했는가?
+3. 실행 실패와 정상적인 미수신을 어떻게 구분했는가?
+4. 이번 결과로 확인하지 못한 것은 무엇인가?
+
+결론의 범위는 **urllib 4.9.1과 이번 입력·설정**입니다. 이 결과만으로 다른 버전·모든 인증 헤더·실제 운영 계정의 영향을 단정하지 않습니다.
+
+## 8. 증거 저장 후 정리
+
+컨테이너를 없애기 전에 전체 실행 기록과 서버 로그를 저장합니다.
+
+```bash
+docker compose -p validate-impact-manual exec -T client node request.mjs export > evidence/gate1-evidence.json
+docker compose -p validate-impact-manual logs --no-color partner capture > evidence/gate1-server.log
+docker compose -p validate-impact-manual down
+docker compose -p validate-impact-manual ps -a
+```
+
+마지막 목록에 이 프로젝트의 컨테이너가 없으면 정리된 것입니다. `evidence/`는 보존합니다. 이번 교재는 1번 게이트의 수동 검증만 다루며, 다음 게이트는 자동으로 시작하지 않습니다.

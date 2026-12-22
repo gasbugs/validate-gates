@@ -1,3 +1,4 @@
 lessons/cases/urllib/evidence/
 lessons/cases/urllib/*.jsonl
 __pycache__/
+manual-impact-lab/evidence/

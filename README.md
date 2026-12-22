@@ -2,49 +2,41 @@
 
 터미널·파일 도구가 있는 AI에게 프롬프트를 주어 실제 npm `urllib`의 공개 취약점을 확인하는 실습입니다. AI가 소스 확인·명령 실행·원본 수집·근거 검토를 수행합니다. [여덟 편의 교재](lessons/README.md)를 V → A → L → I → D → A → T → E 순서로 진행합니다.
 
-## AI에게 다운로드와 준비 확인만 맡기기
+## 자료를 받고 ChatGPT에서 프로젝트 열기
 
-아래 프롬프트는 다운로드·무결성 검사·사례 파일 확인까지만 수행합니다. 결과를 확인한 다음 V 편의 첫 프롬프트부터 하나씩 제공하세요. AI는 받은 프롬프트의 작업이 끝나면 멈추고 다음 지시를 기다립니다. 기본 명령 환경은 WSL Bash이며 Git·Docker·Compose는 준비되어 있다고 가정합니다.
+먼저 Git으로 자료를 받습니다.
+
+```bash
+git clone --depth 1 https://github.com/gasbugs/validate-gates.git
+```
+
+다운로드한 `validate-gates` 폴더를 ChatGPT에서 프로젝트로 여세요. 이미 프로젝트를 열었다면 다시 다운로드하지 않고 아래 준비 확인으로 넘어갑니다.
+
+## 열린 프로젝트에서 준비 확인
+
+다음 프롬프트는 현재 열린 프로젝트의 무결성과 사례 파일만 확인하고 멈춥니다. 결과를 확인한 다음 V 편의 첫 프롬프트부터 하나씩 제공하세요. 각 작업이 끝나면 AI는 다음 지시를 기다립니다. 기본 명령 환경은 WSL Bash입니다.
 
 ```text
-준비 작업만 수행해라. 다운로드·무결성 검사·사례 파일 확인까지만 하고 멈춰라.
+현재 ChatGPT에서 열어 둔 validate-gates 프로젝트의 준비 상태만 확인해라.
+무결성 검사와 사례 파일 확인까지만 수행하고 결과를 보고한 뒤 멈춰라.
+새로 다운로드하거나 저장소를 복제하지 마라.
+
 명령은 WSL Bash에서 실제로 실행해라. 도구가 없으면 NOT_EXECUTED로 멈춰라.
-
-현재 폴더에 SHA256SUMS와 lessons/cases/urllib가 있으면 이미 다운로드한
-프로젝트로 보고 이 폴더에서 검사만 수행해라. 다시 복제하지 마라.
-아직 다운로드하지 않았다면 복제할 위치에 validate-gates 폴더가 있는지 확인해라.
-이미 있으면 덮어쓰거나 삭제하지 말고 현재 상태를 보고한 뒤 멈춰라.
-없으면 다음 명령으로 받아라.
-
-git clone --depth 1 https://github.com/gasbugs/validate-gates.git
-cd validate-gates
+현재 프로젝트 루트의 SHA256SUMS와 lessons/cases/urllib가 없으면
+MISSING_INPUT으로 보고하고 멈춰라. 파일이나 폴더를 새로 만들어 채우지 마라.
 
 프로젝트 루트에서 다음 명령을 실행해라.
-
 sha256sum -c SHA256SUMS
 
-이어 lessons/cases/urllib에 아래 일곱 파일이 실제로 있는지 확인해라.
+lessons/cases/urllib에 아래 일곱 파일이 실제로 있는지 확인해라.
 app.mjs, package.json, package-lock.json, Dockerfile, compose.yaml,
 default-request.mjs, metadata-review-history.md.
 검사가 실패하거나 파일이 없으면 내용을 추측해 만들거나 수정하지 말고 중단해라.
 
-마지막으로 프로젝트 경로, 신규 다운로드/기존 폴더 사용 여부,
-무결성 검사 결과, 일곱 파일 확인 결과만 보고하고 멈춰라.
+프로젝트 경로, 무결성 검사 결과, 일곱 파일 확인 결과만 보고하고 멈춰라.
 V 편의 코드 분석·실행 범위·계획 작성도 아직 시작하지 마라.
 제품 설치·빌드·서버 실행·취약점 재현이나 다음 단계 자동 진행을 하지 마라.
 V부터는 내가 프롬프트를 하나씩 제공한다. 다음 프롬프트를 받을 때까지 기다려라.
-```
-
-새로 다운로드할 때 AI가 실행할 준비 명령은 다음과 같습니다. 이미 프로젝트를 열었다면 복제하지 않고 그 폴더에서 검사합니다.
-
-```bash
-git clone --depth 1 https://github.com/gasbugs/validate-gates.git
-cd validate-gates
-sha256sum -c SHA256SUMS
-for file in app.mjs package.json package-lock.json Dockerfile compose.yaml default-request.mjs metadata-review-history.md; do
-  test -f "lessons/cases/urllib/$file" || exit 1
-  printf '%s: OK\n' "$file"
-done
 ```
 
 ## 자료 위치

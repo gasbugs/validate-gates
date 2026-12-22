@@ -1,0 +1,9 @@
+{
+  "name": "validate-urllib-classroom",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "urllib-vulnerable": "npm:urllib@4.9.0",
+    "urllib-fixed": "npm:urllib@4.9.1"
+  }
+}

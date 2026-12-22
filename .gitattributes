@@ -1,0 +1,3 @@
+# Preserve reviewed bytes; Markdown hard breaks are intentional.
+* -text whitespace=cr-at-eol
+*.md whitespace=cr-at-eol,-blank-at-eol

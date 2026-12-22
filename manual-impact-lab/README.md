@@ -1,6 +1,6 @@
 # 로컬 컨테이너 오탐 검증 실습
 
-실행 버전은 **Node.js npm urllib 4.9.1**입니다. 버전은 package.json·lock과 실행 코드에서 고정합니다.
+실행 버전은 **Node.js npm urllib 4.9.0**입니다. 버전은 package.json·lock과 실행 코드에서 고정합니다.
 
 [1번 게이트 교재](../lessons/v-실제-영향-리다이렉트-인증-헤더-노출.md)의 명령을 하나씩 직접 실행하세요. 호스트 포트는 공개하지 않으며, 요청은 컨테이너 내부의 partner와 capture로만 전송합니다.
 

@@ -3,5 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "dependencies": { "urllib": "4.9.1" }
+  "dependencies": {
+    "urllib": "4.9.0"
+  }
 }

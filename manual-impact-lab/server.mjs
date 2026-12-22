@@ -7,7 +7,7 @@ const role = process.env.ROLE;
 const port = Number(process.env.PORT);
 if (!['ui', 'partner', 'capture'].includes(role) || !Number.isInteger(port)) throw new Error('ROLE/PORT required');
 const version = JSON.parse(readFileSync(new URL('./node_modules/urllib/package.json', import.meta.url))).version;
-if (version !== '4.9.1') throw new Error('This exercise requires urllib 4.9.1');
+if (version !== '4.9.0') throw new Error('This exercise requires urllib 4.9.0');
 const nonce = randomUUID();
 const events = [], runs = [];
 let busy = false;

@@ -1,6 +1,6 @@
 # VALIDATE — urllib 취약점 후보 검증
 
-1번 게이트는 AI의 주장을 직접 확인하는 로컬 컨테이너 실습입니다. **실행 대상은 Node.js npm urllib 4.9.1**입니다.
+1번 게이트는 AI의 주장을 직접 확인하는 로컬 컨테이너 실습입니다. **실행 대상은 Node.js npm urllib 4.9.0**입니다.
 
 ## 프로젝트 준비
 
@@ -22,7 +22,7 @@ git clone --depth 1 https://github.com/gasbugs/validate-gates.git
 프로젝트 루트에서 sha256sum -c SHA256SUMS를 실행해라.
 manual-impact-lab에 package.json, package-lock.json, Dockerfile, compose.yaml,
 server.mjs, request.mjs, README.md가 있는지 확인해라.
-package.json과 lock에 npm urllib 4.9.1이 설정돼 있는지 읽기만 해라.
+package.json과 lock에 npm urllib 4.9.0이 설정돼 있는지 읽기만 해라.
 파일이 없거나 검사에 실패하면 MISSING_INPUT 또는 실제 오류를 보고해라.
 파일을 새로 만들어 채우거나 수정하지 마라.
 
@@ -36,7 +36,7 @@ package.json과 lock에 npm urllib 4.9.1이 설정돼 있는지 읽기만 해라
 [Validate impact 교재](lessons/v-실제-영향-리다이렉트-인증-헤더-노출.md)를 열고 첫 명령부터 하나씩 직접 실행하세요.
 
 - 실행 폴더: [manual-impact-lab](manual-impact-lab/)
-- 실행 버전: **npm urllib 4.9.1**
+- 실행 버전: **npm urllib 4.9.0**
 - 실습 대상: 컨테이너 내부의 partner·capture만 사용
 - 네트워크: 내부 전용, 호스트 공개 포트 없음
 - 기록 위치: `manual-impact-lab/evidence/`

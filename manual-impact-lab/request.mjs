@@ -5,7 +5,7 @@ if (!['direct', 'no-follow', 'follow', 'export'].includes(command)) {
 } else {
   try {
     const info = await fetch('http://127.0.0.1:18340/api/info').then(r => r.json());
-    if (info.version !== '4.9.1') throw new Error('Expected npm urllib 4.9.1');
+    if (info.version !== '4.9.0') throw new Error('Expected npm urllib 4.9.0');
     const response = command === 'export'
       ? await fetch('http://127.0.0.1:18340/api/export')
       : await fetch('http://127.0.0.1:18340/api/run', {
